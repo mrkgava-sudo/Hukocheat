@@ -1,0 +1,21 @@
+name: Build visual demo dylib
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build arm64 dylib
+        run: make
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAMIX-ILYA-MOD-dylib
+          path: build/SAMIXMenu.dylib
+          if-no-files-found: error
