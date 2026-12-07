@@ -128,7 +128,7 @@
                       [section isEqualToString:@"Display"] ? @[@"Accent glow", @"Show labels", @"Panel opacity"] :
                       [section isEqualToString:@"Layout"] ? @[@"Draggable panel", @"Rounded corners", @"Large controls"] :
                       [section isEqualToString:@"Settings"] ? @[@"Haptic feedback", @"Remember open tab", @"Demo notifications"] :
-                      @[@"Default layout", @"Minimal layout", @"Restore defaults"]];
+                      @[@"Default layout", @"Minimal layout", @"Restore defaults"];
     for (NSString *item in items) {
         UIStackView *row = [[UIStackView alloc] init];
         row.axis = UILayoutConstraintAxisHorizontal;
