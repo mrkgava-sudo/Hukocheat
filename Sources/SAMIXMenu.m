@@ -2,20 +2,16 @@
 
 @interface SAMIXDemoController : UIViewController
 @property (nonatomic, strong) UIView *panel;
-@property (nonatomic, strong) UIView *body;
-@property (nonatomic, strong) UILabel *status;
+@property (nonatomic, strong) UIView *content;
+@property (nonatomic, strong) UILabel *sectionTitle;
+@property (nonatomic, strong) UILabel *sectionDetail;
 @property (nonatomic, copy) NSString *activeTab;
 @end
 
 @implementation SAMIXDemoController
 
-- (UIColor *)accent {
-    return [UIColor colorWithRed:0.62 green:0.20 blue:1.0 alpha:1.0];
-}
-
-- (UIColor *)muted {
-    return [UIColor colorWithWhite:0.68 alpha:1.0];
-}
+- (UIColor *)accent { return [UIColor colorWithRed:0.62 green:0.20 blue:1 alpha:1]; }
+- (UIColor *)muted { return [UIColor colorWithWhite:0.68 alpha:1]; }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -24,127 +20,194 @@
 
     self.panel = [UIView new];
     self.panel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.panel.backgroundColor = [UIColor colorWithRed:0.045 green:0.035 blue:0.07 alpha:0.97];
-    self.panel.layer.cornerRadius = 18;
+    self.panel.backgroundColor = [UIColor colorWithRed:0.035 green:0.03 blue:0.055 alpha:0.97];
+    self.panel.layer.cornerRadius = 20;
     self.panel.layer.borderWidth = 1;
-    self.panel.layer.borderColor = [self.accent colorWithAlphaComponent:0.7].CGColor;
+    self.panel.layer.borderColor = [self.accent colorWithAlphaComponent:0.85].CGColor;
     self.panel.layer.shadowColor = self.accent.CGColor;
-    self.panel.layer.shadowOpacity = 0.18;
-    self.panel.layer.shadowRadius = 16;
+    self.panel.layer.shadowOpacity = 0.22;
+    self.panel.layer.shadowRadius = 18;
     self.panel.layer.shadowOffset = CGSizeZero;
     [self.view addSubview:self.panel];
 
     UILabel *brand = [UILabel new];
     brand.translatesAutoresizingMaskIntoConstraints = NO;
-    brand.text = @"SAMIX & ILYA  MOD";
+    brand.text = @"SAMIX & ILYA MOD";
     brand.textColor = UIColor.whiteColor;
-    brand.font = [UIFont systemFontOfSize:17 weight:UIFontWeightBold];
+    brand.font = [UIFont systemFontOfSize:18 weight:UIFontWeightBold];
     [self.panel addSubview:brand];
 
-    self.status = [UILabel new];
-    self.status.translatesAutoresizingMaskIntoConstraints = NO;
-    self.status.text = @"●  READY";
-    self.status.textColor = self.accent;
-    self.status.font = [UIFont systemFontOfSize:10 weight:UIFontWeightSemibold];
-    [self.panel addSubview:self.status];
+    UILabel *status = [UILabel new];
+    status.translatesAutoresizingMaskIntoConstraints = NO;
+    status.text = @"●  READY";
+    status.textColor = self.accent;
+    status.font = [UIFont systemFontOfSize:10 weight:UIFontWeightSemibold];
+    [self.panel addSubview:status];
 
-    UIView *divider = [UIView new];
-    divider.translatesAutoresizingMaskIntoConstraints = NO;
-    divider.backgroundColor = [UIColor colorWithWhite:1 alpha:0.09];
-    [self.panel addSubview:divider];
+    UIButton *close = [UIButton buttonWithType:UIButtonTypeSystem];
+    close.translatesAutoresizingMaskIntoConstraints = NO;
+    [close setTitle:@"×" forState:UIControlStateNormal];
+    [close setTitleColor:self.muted forState:UIControlStateNormal];
+    close.titleLabel.font = [UIFont systemFontOfSize:25 weight:UIFontWeightLight];
+    close.backgroundColor = [UIColor colorWithWhite:1 alpha:0.05];
+    close.layer.cornerRadius = 10;
+    [close addTarget:self action:@selector(closePanel) forControlEvents:UIControlEventTouchUpInside];
+    [self.panel addSubview:close];
 
-    self.body = [UIView new];
-    self.body.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.panel addSubview:self.body];
+    UIView *headerLine = [UIView new];
+    headerLine.translatesAutoresizingMaskIntoConstraints = NO;
+    headerLine.backgroundColor = [UIColor colorWithWhite:1 alpha:0.09];
+    [self.panel addSubview:headerLine];
+
+    UIView *sidebar = [UIView new];
+    sidebar.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.panel addSubview:sidebar];
+
+    UIView *sideLine = [UIView new];
+    sideLine.translatesAutoresizingMaskIntoConstraints = NO;
+    sideLine.backgroundColor = [UIColor colorWithWhite:1 alpha:0.08];
+    [self.panel addSubview:sideLine];
+
+    self.content = [UIView new];
+    self.content.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.panel addSubview:self.content];
+
+    NSArray *names = @[@"Home", @"Visuals", @"Settings", @"About"];
+    NSArray *symbols = @[@"⌂", @"◉", @"⚙", @"ⓘ"];
+    for (NSInteger i = 0; i < names.count; i++) {
+        UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
+        b.translatesAutoresizingMaskIntoConstraints = NO;
+        [b setTitle:[NSString stringWithFormat:@"%@    %@", symbols[i], names[i]] forState:UIControlStateNormal];
+        b.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
+        b.titleEdgeInsets = UIEdgeInsetsMake(0, 13, 0, 0);
+        b.titleLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+        [b setTitleColor:i == 0 ? UIColor.whiteColor : self.muted forState:UIControlStateNormal];
+        b.backgroundColor = i == 0 ? [self.accent colorWithAlphaComponent:0.28] : UIColor.clearColor;
+        b.layer.cornerRadius = 10;
+        b.tag = i;
+        [b addTarget:self action:@selector(sidebarPressed:) forControlEvents:UIControlEventTouchUpInside];
+        [sidebar addSubview:b];
+        [NSLayoutConstraint activateConstraints:@[
+            [b.leadingAnchor constraintEqualToAnchor:sidebar.leadingAnchor],
+            [b.trailingAnchor constraintEqualToAnchor:sidebar.trailingAnchor],
+            [b.topAnchor constraintEqualToAnchor:sidebar.topAnchor constant:i * 48],
+            [b.heightAnchor constraintEqualToConstant:39]
+        ]];
+    }
 
     [NSLayoutConstraint activateConstraints:@[
         [self.panel.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
         [self.panel.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
-        [self.panel.widthAnchor constraintEqualToConstant:340],
-        [self.panel.heightAnchor constraintEqualToConstant:250],
+        [self.panel.widthAnchor constraintEqualToConstant:520],
+        [self.panel.heightAnchor constraintEqualToConstant:310],
+        [brand.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:22],
         [brand.topAnchor constraintEqualToAnchor:self.panel.topAnchor constant:19],
-        [brand.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:20],
-        [self.status.centerYAnchor constraintEqualToAnchor:brand.centerYAnchor],
-        [self.status.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
-        [divider.topAnchor constraintEqualToAnchor:brand.bottomAnchor constant:15],
-        [divider.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
-        [divider.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
-        [divider.heightAnchor constraintEqualToConstant:1],
-        [self.body.topAnchor constraintEqualToAnchor:divider.bottomAnchor constant:12],
-        [self.body.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:16],
-        [self.body.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-16],
-        [self.body.bottomAnchor constraintEqualToAnchor:self.panel.bottomAnchor constant:-14]
+        [status.centerYAnchor constraintEqualToAnchor:brand.centerYAnchor],
+        [status.trailingAnchor constraintEqualToAnchor:close.leadingAnchor constant:-18],
+        [close.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-16],
+        [close.topAnchor constraintEqualToAnchor:self.panel.topAnchor constant:12],
+        [close.widthAnchor constraintEqualToConstant:34],
+        [close.heightAnchor constraintEqualToConstant:34],
+        [headerLine.topAnchor constraintEqualToAnchor:brand.bottomAnchor constant:17],
+        [headerLine.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
+        [headerLine.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
+        [headerLine.heightAnchor constraintEqualToConstant:1],
+        [sidebar.topAnchor constraintEqualToAnchor:headerLine.bottomAnchor constant:16],
+        [sidebar.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:16],
+        [sidebar.widthAnchor constraintEqualToConstant:130],
+        [sidebar.bottomAnchor constraintEqualToAnchor:self.panel.bottomAnchor constant:-16],
+        [sideLine.topAnchor constraintEqualToAnchor:headerLine.bottomAnchor constant:15],
+        [sideLine.bottomAnchor constraintEqualToAnchor:self.panel.bottomAnchor constant:-15],
+        [sideLine.leadingAnchor constraintEqualToAnchor:sidebar.trailingAnchor constant:12],
+        [sideLine.widthAnchor constraintEqualToConstant:1],
+        [self.content.topAnchor constraintEqualToAnchor:headerLine.bottomAnchor constant:16],
+        [self.content.leadingAnchor constraintEqualToAnchor:sideLine.trailingAnchor constant:18],
+        [self.content.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-20],
+        [self.content.bottomAnchor constraintEqualToAnchor:self.panel.bottomAnchor constant:-16]
     ]];
 
     [self showTab:@"Home"];
 }
 
-- (UIButton *)tabButton:(NSString *)name {
-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-    [button setTitle:name forState:UIControlStateNormal];
-    button.titleLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
-    BOOL selected = [name isEqualToString:self.activeTab];
-    [button setTitleColor:selected ? UIColor.whiteColor : self.muted forState:UIControlStateNormal];
-    button.backgroundColor = selected ? [self.accent colorWithAlphaComponent:0.28] : [UIColor colorWithWhite:1 alpha:0.035];
-    button.layer.cornerRadius = 9;
-    button.layer.borderWidth = selected ? 1 : 0;
-    button.layer.borderColor = [self.accent colorWithAlphaComponent:0.65].CGColor;
-    [button addTarget:self action:@selector(tabPressed:) forControlEvents:UIControlEventTouchUpInside];
-    return button;
-}
-
 - (void)showTab:(NSString *)tab {
     self.activeTab = tab;
-    [self.body.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
-
-    NSArray *tabs = @[@"Home", @"Visuals", @"Settings", @"About"];
-    UIStackView *tabBar = [UIStackView new];
-    tabBar.translatesAutoresizingMaskIntoConstraints = NO;
-    tabBar.axis = UILayoutConstraintAxisHorizontal;
-    tabBar.spacing = 6;
-    tabBar.distribution = UIStackViewDistributionFillEqually;
-    [self.body addSubview:tabBar];
-    for (NSString *name in tabs) [tabBar addArrangedSubview:[self tabButton:name]];
-
-    UILabel *heading = [UILabel new];
-    heading.translatesAutoresizingMaskIntoConstraints = NO;
-    heading.textColor = UIColor.whiteColor;
-    heading.font = [UIFont systemFontOfSize:16 weight:UIFontWeightBold];
-    heading.text = tab;
-    [self.body addSubview:heading];
-
-    UILabel *detail = [UILabel new];
-    detail.translatesAutoresizingMaskIntoConstraints = NO;
-    detail.textColor = self.muted;
-    detail.font = [UIFont systemFontOfSize:12 weight:UIFontWeightRegular];
-    detail.numberOfLines = 2;
-    [self.body addSubview:detail];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [tabBar.topAnchor constraintEqualToAnchor:self.body.topAnchor],
-        [tabBar.leadingAnchor constraintEqualToAnchor:self.body.leadingAnchor],
-        [tabBar.trailingAnchor constraintEqualToAnchor:self.body.trailingAnchor],
-        [tabBar.heightAnchor constraintEqualToConstant:32],
-        [heading.topAnchor constraintEqualToAnchor:tabBar.bottomAnchor constant:20],
-        [heading.leadingAnchor constraintEqualToAnchor:self.body.leadingAnchor constant:3],
-        [detail.topAnchor constraintEqualToAnchor:heading.bottomAnchor constant:7],
-        [detail.leadingAnchor constraintEqualToAnchor:heading.leadingAnchor],
-        [detail.trailingAnchor constraintEqualToAnchor:self.body.trailingAnchor constant:-3]
-    ]];
+    [self.content.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
 
     if ([tab isEqualToString:@"Home"]) {
-        detail.text = @"Minimal interface  •  Purple edition\nVisual demo is ready.";
-    } else if ([tab isEqualToString:@"Visuals"]) {
-        detail.text = @"Accent glow and panel style\nare preview-only settings.";
-    } else if ([tab isEqualToString:@"Settings"]) {
-        detail.text = @"Animations     ON\nCompact layout     ON";
+        UILabel *mark = [UILabel new];
+        mark.translatesAutoresizingMaskIntoConstraints = NO;
+        mark.text = @"♛";
+        mark.textColor = self.accent;
+        mark.font = [UIFont systemFontOfSize:56 weight:UIFontWeightLight];
+        mark.textAlignment = NSTextAlignmentCenter;
+        [self.content addSubview:mark];
+
+        UILabel *name = [UILabel new];
+        name.translatesAutoresizingMaskIntoConstraints = NO;
+        name.text = @"SAMIX & ILYA MOD";
+        name.textColor = UIColor.whiteColor;
+        name.font = [UIFont systemFontOfSize:23 weight:UIFontWeightHeavy];
+        name.textAlignment = NSTextAlignmentCenter;
+        [self.content addSubview:name];
+
+        UILabel *tag = [UILabel new];
+        tag.translatesAutoresizingMaskIntoConstraints = NO;
+        tag.text = @"Made with ♥";
+        tag.textColor = self.muted;
+        tag.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
+        tag.textAlignment = NSTextAlignmentCenter;
+        [self.content addSubview:tag];
+
+        [NSLayoutConstraint activateConstraints:@[
+            [mark.centerXAnchor constraintEqualToAnchor:self.content.centerXAnchor],
+            [mark.centerYAnchor constraintEqualToAnchor:self.content.centerYAnchor constant:-36],
+            [name.topAnchor constraintEqualToAnchor:mark.bottomAnchor constant:4],
+            [name.centerXAnchor constraintEqualToAnchor:self.content.centerXAnchor],
+            [tag.topAnchor constraintEqualToAnchor:name.bottomAnchor constant:10],
+            [tag.centerXAnchor constraintEqualToAnchor:self.content.centerXAnchor]
+        ]];
     } else {
-        detail.text = @"SAMIX & ILYA MOD\nMade with care.";
+        UILabel *heading = [UILabel new];
+        heading.translatesAutoresizingMaskIntoConstraints = NO;
+        heading.text = tab;
+        heading.textColor = UIColor.whiteColor;
+        heading.font = [UIFont systemFontOfSize:20 weight:UIFontWeightBold];
+        [self.content addSubview:heading];
+
+        UILabel *detail = [UILabel new];
+        detail.translatesAutoresizingMaskIntoConstraints = NO;
+        detail.textColor = self.muted;
+        detail.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular];
+        detail.numberOfLines = 2;
+        detail.text = [tab isEqualToString:@"Visuals"] ? @"Interface appearance preview." :
+                      [tab isEqualToString:@"Settings"] ? @"Simple menu preferences." :
+                      @"SAMIX & ILYA MOD  •  Visual demo";
+        [self.content addSubview:detail];
+        [NSLayoutConstraint activateConstraints:@[
+            [heading.topAnchor constraintEqualToAnchor:self.content.topAnchor constant:20],
+            [heading.leadingAnchor constraintEqualToAnchor:self.content.leadingAnchor constant:8],
+            [detail.topAnchor constraintEqualToAnchor:heading.bottomAnchor constant:10],
+            [detail.leadingAnchor constraintEqualToAnchor:heading.leadingAnchor]
+        ]];
     }
 }
 
-- (void)tabPressed:(UIButton *)sender {
-    [self showTab:sender.currentTitle ?: @"Home"];
+- (void)sidebarPressed:(UIButton *)sender {
+    NSArray *names = @[@"Home", @"Visuals", @"Settings", @"About"];
+    NSString *tab = names[sender.tag];
+    for (UIView *view in sender.superview.subviews) {
+        if ([view isKindOfClass:UIButton.class]) {
+            UIButton *b = (UIButton *)view;
+            BOOL selected = b == sender;
+            b.backgroundColor = selected ? [self.accent colorWithAlphaComponent:0.28] : UIColor.clearColor;
+            [b setTitleColor:selected ? UIColor.whiteColor : self.muted forState:UIControlStateNormal];
+        }
+    }
+    [self showTab:tab];
+}
+
+- (void)closePanel {
+    self.view.window.hidden = YES;
 }
 
 @end
@@ -158,10 +221,7 @@ static void SAMIXStartVisualDemo(void) {
             UIApplication *app = UIApplication.sharedApplication;
             UIWindowScene *scene = nil;
             for (UIScene *candidate in app.connectedScenes) {
-                if ([candidate isKindOfClass:UIWindowScene.class]) {
-                    scene = (UIWindowScene *)candidate;
-                    break;
-                }
+                if ([candidate isKindOfClass:UIWindowScene.class]) { scene = (UIWindowScene *)candidate; break; }
             }
             if (!scene) return;
             SAMIXDemoWindow = [[UIWindow alloc] initWithWindowScene:scene];
